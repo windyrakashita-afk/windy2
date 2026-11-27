@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesmen Seni Rupa SMA - Ornamen Garis & Sifat Garis</title>
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #5b21b6;
+            --accent: #f59e0b;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 850px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border-top: 6px solid var(--primary); }
+        h1 { text-align: center; color: var(--primary); margin-bottom: 5px; font-size: 26px; }
+        p.subtitle { text-align: center; color: #64748b; margin-top: 0; margin-bottom: 25px; font-size: 15px; }
+        
+        /* Identitas Siswa */
+        .student-info { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: #f1f5f9; padding: 20px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #e2e8f0; }
+        .student-info input, .student-info select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; background: #fff; }
+        .student-info label { font-weight: 600; display: block; margin-bottom: 6px; font-size: 14px; color: #334155; }
+
+        /* Kartu Soal */
+        .question-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 18px; background: #fff; transition: 0.2s; }
+        .question-card:hover { border-color: #c4b5fd; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.06); }
+        .q-number { font-weight: bold; color: var(--primary); margin-bottom: 10px; display: inline-block; background: #ede9fe; padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+        .q-text { font-size: 16px; line-height: 1.6; margin-bottom: 16px; font-weight: 500; color: #0f172a; }
+        
+        /* Pilihan Jawaban */
+        .options { display: flex; gap: 15px; }
+        .option-label { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; border: 2px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 15px; }
+        .option-label:hover { background: #f8fafc; }
+        input[type="radio"] { display: none; }
+        input[type="radio"]:checked + .option-label.true-opt { background: #dcfce7; border-color: var(--success); color: var(--success); }
+        input[type="radio"]:checked + .option-label.false-opt { background: #fee2e2; border-color: var(--danger); color: var(--danger); }
+
+        /* Pembahasan (Muncul setelah submit) */
+        .explanation { display: none; margin-top: 15px; padding: 15px; border-radius: 8px; font-size: 14px; line-height: 1.55; }
+        .exp-correct { background: #dcfce7; border-left: 5px solid var(--success); color: #14532d; }
+        .exp-wrong { background: #fee2e2; border-left: 5px solid var(--danger); color: #7f1d1d; }
+
+        /* Tombol & Hasil */
+        .btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 17px; font-weight: bold; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        .btn-submit:hover { background: var(--primary-dark); }
+        .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+        
+        #result-box { display: none; text-align: center; padding: 25px; background: #f5f3ff; border: 2px solid var(--primary); border-radius: 12px; margin-bottom: 25px; }
+        .score-big { font-size: 48px; font-weight: bold; color: var(--primary); margin: 10px 0; }
+        .status-email { font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 20px; display: inline-block; margin-top: 10px; }
+
+        @media (max-width: 600px) {
+            .student-info { grid-template-columns: 1fr; }
+            .options { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Asesmen Seni Rupa SMA</h1>
+    <p class="subtitle">Materi: Ornamen Garis, Jenis Garis, & Karakter/Sifat Garis — 30 Soal Benar/Salah</p>
+
+    <!-- Kotak Skor Akhir -->
+    <div id="result-box">
+        <h2 style="margin-top:0; color:#4c1d95;">Hasil Asesmen Anda</h2>
+        <div class="score-big" id="score-display">0 / 100</div>
+        <p id="detail-display" style="font-size:15px;"></p>
+        <div id="email-status" class="status-email" style="background: #fef08a; color: #854d0e;">Sedang mengirim hasil ke email guru...</div>
+    </div>
+
+    <!-- Form Identitas -->
+    <div class="student-info" id="identity-section">
+        <div>
+            <label for="nama">Nama Lengkap Siswa *</label>
+            <input type="text" id="nama" placeholder="Contoh: Rania Putri" required>
+        </div>
+        <div>
+            <label for="kelas">Kelas *</label>
+            <select id="kelas" required>
+                <option value="">-- Pilih Kelas --</option>
+                <option value="X SMA">Kelas X SMA</option>
+                <option value="XI SMA">Kelas XI SMA</option>
+                <option value="XII SMA">Kelas XII SMA</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Wadah 30 Soal -->
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="submit" class="btn-submit" id="submit-btn">Kumpulkan Jawaban & Kirim ke Guru</button>
+    </form>
+</div>
+
+<script>
+    // =========================================================================
+    // PENGATURAN EMAIL GURU (GANTI DENGAN ALAMAT EMAIL ANDA SENDIRI)
+    // =========================================================================
+    const EMAIL_GURU = "ganti.email.anda@gmail.com"; 
+
+    // =========================================================================
+    // DATABASE 30 SOAL SENI RUPA SMA (ORNAMEN GARIS & SIFAT GARIS)
+    // =========================================================================
+    const soalData = [
+        {
+            q: "Secara konseptual dalam seni rupa, garis terbentuk dari deretan titik-titik yang saling berhimpitan dan memanjang sehingga memiliki dimensi memanjang serta arah tertentu.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis merupakan unsur dasar seni rupa yang lahir dari hubungan atau deretan titik-titik yang bersambung dan bergerak ke arah tertentu."
+        },
+        {
+            q: "Garis vertikal dalam penyusunan struktur ornamen memberikan kesan tenang, statis, meluas, dan mendatar seperti permukaan air laut.",
+            ans: false,
+            exp: "<b>Salah.</b> Kesan tenang, statis, dan meluas adalah sifat dari <b>garis horizontal</b> (mendatar). Garis vertikal memberikan kesan kokoh, agung, stabil, dan menjulang ke atas."
+        },
+        {
+            q: "Garis horizontal pada bagian alas atau bingkai bawah ornamen tradisional berfungsi menciptakan kesan ketenangan, keseimbangan, dan kemantapan visual.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis horizontal (mendatar) secara psikologis menghadirkan efek ketenangan, istirahat, dan kestabilan alas pada komposisi ornamen."
+        },
+        {
+            q: "Garis diagonal (miring) dalam sebuah motif ornamen menimbulkan kesan kaku, diam di tempat, dan tidak memiliki gerakan visual.",
+            ans: false,
+            exp: "<b>Salah.</b> Garis diagonal justru memiliki sifat <b>dinamis, lincah, bergerak, tidak stabil</b>, dan memberikan energi dorongan pada komposisi ornamen."
+        },
+        {
+            q: "Garis lengkung (kurva) banyak digunakan pada ornamen motif flora (tumbuhan) karena sifatnya yang luwes, lembut, gemulai, dan organis.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis lengkung memiliki karakter lembut, lentur, dan dinamis secara halus sehingga sangat cocok untuk menggambarkan sulur, daun, dan kelopak bunga."
+        },
+        {
+            q: "Motif ornamen sulur-suluran pada ukiran kayu tradisional umumnya didominasi oleh garis spiral yang berputar memusat atau melebar secara berkesinambungan.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis spiral memancarkan sifat kelenturan, pertumbuhan yang terus bergerak, dan irama berputar yang menjadi ciri khas ornamen sulur."
+        },
+        {
+            q: "Garis zig-zag atau garis patah-patah bersudut tajam secara psikologis memberikan kesan lembut, santai, dan menenangkan pikiran pengamat.",
+            ans: false,
+            exp: "<b>Salah.</b> Garis zig-zag bersudut tajam memiliki sifat <b>tegas, bersemangat, tegang, mengejutkan, dan penuh energi</b> (seperti petir atau gigi gergaji)."
+        },
+        {
+            q: "Garis nyata adalah garis yang dihasilkan secara langsung dari goresan alat gambar seperti pensil, pena, canting, atau pahat pada bidang karya.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis nyata (eksplisit) tampak secara fisik karena adanya goresan alat pada media gambar atau permukaan benda."
+        },
+        {
+            q: "Garis semu (garis imajiner) dalam ornamen terjadi ketika mata pengamat menangkap batas atau alur lintasan akibat susunan motif yang berderet tanpa adanya goresan garis pembatas secara fisik.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis semu muncul dari kesan visual pertemuan dua bidang warna, perbedaan tekstur, atau deretan motif yang mengarahkan pandangan mata."
+        },
+        {
+            q: "Motif ornamen 'Tumpal' yang berbentuk deretan segitiga sama kaki pada kain tradisional Nusantara memadukan garis alas horizontal dan dua garis diagonal yang bertemu di puncak.",
+            ans: true,
+            exp: "<b>Benar.</b> Motif tumpal (pucuk rebung) tersusun atas garis lurus mendatar di bagian dasar dan dua garis miring (diagonal) yang meruncing ke atas."
+        },
+        {
+            q: "Ornamen klasik jenis 'Meander' (motif pilin berganda/kunci) tersusun dari garis lengkung bergelombang yang tidak memiliki sudut siku-siku.",
+            ans: false,
+            exp: "<b>Salah.</b> Motif meander (kunci) merupakan ornamen geometris yang tersusun dari <b>garis lurus patah-patah</b> yang berbelok membentuk sudut siku-siku (90°) secara berulang."
+        },
+        {
+            q: "Motif awan pada batik 'Megamendung' khas Cirebon memanfaatkan variasi garis lengkung yang bertumpuk dari luar ke dalam untuk menciptakan efek volume dan gradasi.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis lengkung berulang dengan ketebalan dan gradasi warna bertingkat adalah ciri utama struktur garis pada motif Megamendung."
+        },
+        {
+            q: "Garis sumbu simetri dalam tahap awal pembuatan ornamen berfungsi sebagai garis bantu untuk membagi bidang gambar menjadi dua bagian yang setangkup dan seimbang.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis sumbu simetri membantu perancang ornamen menjaga proporsi dan keseimbangan kiri-kanan maupun atas-bawah."
+        },
+        {
+            q: "Dalam pembuatan ornamen geometris modern, penggunaan garis kaligrafis dengan tekanan kuas bebas lebih diutamakan daripada garis geometris yang terukur dengan mistar dan jangka.",
+            ans: false,
+            exp: "<b>Salah.</b> Ornamen geometris menuntut ketepatan bentuk dan keteraturan matematis sehingga menggunakan <b>garis geometris</b> yang terukur dengan alat bantu seperti mistar dan jangka."
+        },
+        {
+            q: "Garis kaligrafis memiliki karakter ketebalan yang bervariasi (menebal dan menipis) akibat perbedaan tekanan alat gambar, sehingga menimbulkan kesan ekspresif dan hidup.",
+            ans: true,
+            exp: "<b>Benar.</b> Variasi tekanan pada goresan pena atau kuas menghasilkan garis kaligrafis yang dinamis dan memiliki nilai ekspresi tinggi."
+        },
+        {
+            q: "Proses penyederhanaan dan penggayaan bentuk asli alam (seperti tumbuhan atau hewan) melalui tarikan garis-garis dekoratif tanpa menghilangkan ciri khas aslinya disebut stilasi.",
+            ans: true,
+            exp: "<b>Benar.</b> Stilasi adalah teknik menggayakan bentuk alami menjadi bentuk ornamen dekoratif yang indah melalui pengolahan garis."
+        },
+        {
+            q: "Deformasi dalam penciptaan ornamen berarti meniru bentuk objek alam secara fotografis (persis seperti aslinya) tanpa mengubah proporsi garisnya sedikit pun.",
+            ans: false,
+            exp: "<b>Salah.</b> Deformasi adalah perubahan susunan bentuk atau proporsi objek alam secara sadar untuk menciptakan karakter visual baru yang lebih kuat dan artistik."
+        },
+        {
+            q: "Garis tebal pada kontur utama (outline) ornamen memiliki bobot visual yang lebih berat dan daya tarik pandangan yang lebih kuat dibandingkan garis tipis.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis tebal memberikan penegasan struktur utama sehingga mudah terbaca dari jarak jauh dan menjadi pusat perhatian."
+        },
+        {
+            q: "Dalam seni batik tradisional, garis-garis isian halus dan rapat di dalam bidang motif utama (seperti isen-isen sawut) berfungsi untuk memberikan detail, kerumitan, dan kesan tekstur visual.",
+            ans: true,
+            exp: "<b>Benar.</b> Isen-isen berupa garis sejajar rapat (sawut) maupun titik-titik memperkaya tekstur visual agar bidang ornamen tidak tampak kosong."
+        },
+        {
+            q: "Garis putus-putus (garis hubung/strip) dalam sebuah rancangan ornamen memberikan kesan kokoh, menyambung tanpa batas, dan sangat solid.",
+            ans: false,
+            exp: "<b>Salah.</b> Garis putus-putus memiliki sifat <b>ringan, terhenti-henti, ragu, atau bersifat sebagai garis bantu/petunjuk arah</b>, bukan kesan kokoh dan solid."
+        },
+        {
+            q: "Garis lengkung kubah (melengkung ke atas seperti setengah lingkaran) pada bagian mahkota ornamen gapura memancarkan kesan kemuliaan, keagungan, dan perlindungan.",
+            ans: true,
+            exp: "<b>Benar.</b> Lengkungan kubah mengarah ke atas dan menaungi bagian bawahnya sehingga secara simbolis memberi kesan agung dan melindungi."
+        },
+        {
+            q: "Garis majemuk adalah garis yang terbentuk dari perpaduan dua atau lebih karakter garis yang berbeda, misalnya gabungan garis lurus kaku dengan garis lengkung luwes dalam satu tarikan motif.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis majemuk memadukan sifat kaku garis lurus dan sifat luwes garis lengkung untuk memperkaya variasi bentuk ornamen."
+        },
+        {
+            q: "Pengulangan garis lengkung yang ukurannya semakin mengecil secara bertahap dari pangkal ke ujung akan merusak prinsip irama (rhythm) dalam ornamen.",
+            ans: false,
+            exp: "<b>Salah.</b> Pengulangan garis dengan perubahan ukuran secara bertahap justru menciptakan <b>irama progresif</b> yang harmonis dan mengarahkan pandangan mata."
+        },
+        {
+            q: "Motif ornamen 'Kawung' tersusun dari garis-garis lengkung geometris yang membentuk empat kelopak lonjong bertemu pada satu titik pusat sehingga menciptakan keseimbangan memusat (radial).",
+            ans: true,
+            exp: "<b>Benar.</b> Pertemuan empat garis lengkung simetris di satu titik pusat pada motif kawung menghasilkan keseimbangan radial yang teratur."
+        },
+        {
+            q: "Teknik arsir pada ornamen gambar atau relief (menggoreskan garis sejajar maupun menyilang secara rapat) bertujuan untuk memunculkan kesan gelap-terang dan dimensi kedalaman.",
+            ans: true,
+            exp: "<b>Benar.</b> Kerapatan garis arsir mengatur intensitas gelap-terang sehingga ornamen tampak memiliki volume atau lekukan tiga dimensi."
+        },
+        {
+            q: "Garis silang (perpotongan dua garis lurus tegak lurus) pada ornamen geometris melambangkan kekacauan dan ketidakteraturan arah.",
+            ans: false,
+            exp: "<b>Salah.</b> Garis silang tegak lurus justru melambangkan <b>ketegasan arah, pertemuan titik fokus, keseimbangan, dan keteraturan</b>."
+        },
+        {
+            q: "Jika seluruh garis dalam suatu bidang ornamen dibuat dengan ketebalan, arah, dan jarak yang seragam tanpa ada variasi sama sekali, maka karya tersebut berisiko terlihat monoton.",
+            ans: true,
+            exp: "<b>Benar.</b> Tanpa variasi ketebalan, arah, atau ukuran garis, ornamen akan kehilangan dinamika dan terasa membosankan bagi pengamat."
+        },
+        {
+            q: "Ornamen pinggiran (border) berfungsi untuk membingkai, membatasi, sekaligus menyatukan bidang utama karya agar komposisi terlihat rapi dan selesai.",
+            ans: true,
+            exp: "<b>Benar.</b> Garis dan motif pada ornamen pinggiran berperan sebagai bingkai struktural yang mengikat keseluruhan komposisi."
+        },
+        {
+            q: "Dalam tradisi ukir Bali (seperti motif pepatran), perpaduan garis lengkung cembung-cekung dengan ujung yang meruncing tajam bertujuan menghadirkan kesan hidup, luwes, sekaligus dinamis.",
+            ans: true,
+            exp: "<b>Benar.</b> Lengkungan memberi keluwesan tumbuhan, sedangkan ujung meruncing (seperti lidah api) menambah energi dinamis khas ukiran Bali."
+        },
+        {
+            q: "Garis kontur (garis tepi) pada ornamen tidak berpengaruh terhadap kejelasan pemisahan antara bentuk motif utama (figure) dengan latar belakangnya (ground).",
+            ans: false,
+            exp: "<b>Salah.</b> Garis kontur justru berperan sangat penting sebagai batas tegas yang memisahkan motif utama dari bidang latar belakang agar mudah dikenali."
+        }
+    ];
+
+    // =========================================================================
+    // MERENDER SOAL KE HALAMAN WEB
+    // =========================================================================
+    const container = document.getElementById('questions-container');
+    soalData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `
+            <span class="q-number">Soal ${index + 1} dari ${soalData.length}</span>
+            <div class="q-text">${item.q}</div>
+            <div class="options">
+                <input type="radio" name="q${index}" id="q${index}_true" value="true" required>
+                <label for="q${index}_true" class="option-label true-opt">BENAR</label>
+                
+                <input type="radio" name="q${index}" id="q${index}_false" value="false" required>
+                <label for="q${index}_false" class="option-label false-opt">SALAH</label>
+            </div>
+            <div class="explanation" id="exp_${index}">${item.exp}</div>
+        `;
+        container.appendChild(card);
+    });
+
+    // =========================================================================
+    // LOGIKA PENILAIAN & PENGIRIMAN EMAIL OTOMATIS
+    // =========================================================================
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const nama = document.getElementById('nama').value.trim();
+        const kelas = document.getElementById('kelas').value;
+
+        if (!nama || !kelas) {
+            alert("Harap isi Nama Lengkap dan Kelas terlebih dahulu!");
+            return;
+        }
+
+        let benar = 0;
+        let salah = 0;
+        let rincianJawaban = "";
+
+        soalData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userVal = (selected.value === "true");
+            const expBox = document.getElementById(`exp_${index}`);
+
+            // Kunci pilihan radio agar tidak bisa diubah setelah dikumpulkan
+            document.getElementById(`q${index}_true`).disabled = true;
+            document.getElementById(`q${index}_false`).disabled = true;
+
+            // Tampilkan pembahasan di bawah setiap soal
+            expBox.style.display = "block";
+            if (userVal === item.ans) {
+                benar++;
+                expBox.classList.add("exp-correct");
+                rincianJawaban += `Soal ${index + 1}: BENAR\n`;
+            } else {
+                salah++;
+                expBox.classList.add("exp-wrong");
+                rincianJawaban += `Soal ${index + 1}: SALAH (Jawaban Siswa: ${userVal ? 'Benar' : 'Salah'} | Kunci: ${item.ans ? 'Benar' : 'Salah'})\n`;
+            }
+        });
+
+        // Hitung Skor Skala 100
+        const skorAkhir = Math.round((benar / soalData.length) * 100);
+
+        // Tampilkan Kotak Hasil di bagian atas
+        const resultBox = document.getElementById('result-box');
+        resultBox.style.display = "block";
+        document.getElementById('score-display').innerText = `${skorAkhir} / 100`;
+        document.getElementById('detail-display').innerHTML = `Siswa: <b>${nama}</b> (${kelas})<br>Jawaban Benar: <b>${benar}</b> | Jawaban Salah: <b>${salah}</b>`;
+        
+        // Nonaktifkan tombol submit
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Asesmen Selesai Dikerjakan";
+
+        // Gulir ke atas untuk melihat nilai
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Kirim hasil ke Email Guru via FormSubmit AJAX API
+        kirimKeEmailGuru(nama, kelas, skorAkhir, benar, salah, rincianJawaban);
+    });
+
+    function kirimKeEmailGuru(nama, kelas, skor, benar, salah, rincian) {
+        const statusEl = document.getElementById('email-status');
+        
+        if (EMAIL_GURU === "ganti.email.anda@gmail.com") {
+            statusEl.style.background = "#fee2e2";
+            statusEl.style.color = "#991b1b";
+            statusEl.innerText = "Gagal mengirim email: Guru belum mengganti alamat EMAIL_GURU pada kode.";
+            return;
+        }
+
+        fetch(`https://formsubmit.co/ajax/${EMAIL_GURU}`, {
+            method: "POST",
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                _subject: `Hasil Asesmen Seni Rupa SMA - ${nama} (${kelas}) - Skor: ${skor}`,
+                Nama_Siswa: nama,
+                Kelas: kelas,
+                Skor_Akhir: `${skor} / 100`,
+                Statistik: `Benar: ${benar} dari 30 soal (Salah: ${salah})`,
+                Rincian_Per_Nomor: rincian
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            statusEl.style.background = "#dcfce7";
+            statusEl.style.color = "#166534";
+            statusEl.innerText = "✓ Rekap nilai berhasil terkirim otomatis ke email guru!";
+        })
+        .catch(error => {
+            statusEl.style.background = "#fee2e2";
+            statusEl.style.color = "#991b1b";
+            statusEl.innerText = "Terjadi kendala jaringan saat mengirim email. Silakan screenshot layar ini sebagai bukti.";
+        });
+    }
+</script>
+
+</body>
+</html>
